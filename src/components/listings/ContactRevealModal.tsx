@@ -47,7 +47,7 @@ export default function ContactRevealModal({ isOpen, onClose, listingId, onSucce
         formattedNumber = "256" + formattedNumber;
       }
 
-      // Initiate payment with Pesapal
+      // Initiate payment with MarzPay
       const response = await fetch(getApiEndpoint('/contact-purchases/initiate-payment'), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -77,7 +77,7 @@ export default function ContactRevealModal({ isOpen, onClose, listingId, onSucce
         txRef: result.txRef,
       }));
 
-      // Redirect to Pesapal payment page
+      // Redirect to a payment page when the provider returns one
       if (result.redirectUrl) {
         toast.success("Redirecting to payment page...");
         window.location.assign(result.redirectUrl);
@@ -130,7 +130,7 @@ export default function ContactRevealModal({ isOpen, onClose, listingId, onSucce
             onClose();
           }, 1500);
         } else if (result.status === 'failed') {
-          setFailureMessage(result.message || "Pesapal reported that this payment failed.");
+          setFailureMessage(result.message || "MarzPay reported that this payment failed.");
           setStatus("failed");
           toast.error("Payment failed. Please try again.");
         } else {

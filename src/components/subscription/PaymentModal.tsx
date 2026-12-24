@@ -91,7 +91,7 @@ export default function PaymentModal({ isOpen, onClose, plan, onSuccess }: Payme
         txRef: data.txRef,
       }));
 
-      // Redirect to Pesapal payment page if provided
+      // Redirect to a payment page when the provider returns one
       if (data.redirectUrl) {
         toast.success("Redirecting to payment page...");
         window.location.href = data.redirectUrl;
