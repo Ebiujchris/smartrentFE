@@ -9,6 +9,8 @@ import {
   Loader2,
   UserPlus,
   Eye,
+  Mail,
+  Phone,
 } from "lucide-react";
 import { unitService } from "@/services/unit.service";
 import type { Property, Unit } from "@/services/property.service";
@@ -48,6 +50,15 @@ export default function UnitsPage() {
   const [selectedUnit, setSelectedUnit] = useState<UnitListItem | null>(null);
   const [updatingUnitId, setUpdatingUnitId] = useState<string | null>(null);
   const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [tenantDetailsUnit, setTenantDetailsUnit] =
+    useState<UnitListItem | null>(null);
+  const [tenantDetails, setTenantDetails] = useState<Unit | null>(null);
+  const [loadingTenantUnitId, setLoadingTenantUnitId] = useState<string | null>(
+    null,
+  );
+  const [tenantDetailsError, setTenantDetailsError] = useState<string | null>(
+    null,
+  );
   const [formData, setFormData] = useState({
     propertyId: "",
     unitNumber: "",
@@ -118,6 +129,24 @@ export default function UnitsPage() {
   const handleRegisterTenant = (unit: UnitListItem) => {
     setSelectedUnit(unit);
     setShowRegisterModal(true);
+  };
+
+  const handleViewTenant = async (unit: UnitListItem) => {
+    setLoadingTenantUnitId(unit.id);
+    setTenantDetailsUnit(unit);
+    setTenantDetails(null);
+    setTenantDetailsError(null);
+    try {
+      const details = await unitService.getDetails(unit.id);
+      setTenantDetails(details);
+    } catch (error: any) {
+      const message =
+        error.response?.data?.message || "Could not load tenant details.";
+      setTenantDetailsError(message);
+      toast.error("Failed to load tenant details", { description: message });
+    } finally {
+      setLoadingTenantUnitId(null);
+    }
   };
 
   const handleRegistrationSuccess = async () => {
@@ -374,13 +403,17 @@ export default function UnitsPage() {
                     <Button
                       variant="outline"
                       className="w-full"
-                      onClick={() => {
-                        // TODO: Navigate to tenant details
-                        toast.info("Tenant details coming soon");
-                      }}
+                      disabled={loadingTenantUnitId === unit.id}
+                      onClick={() => handleViewTenant(unit)}
                     >
-                      <Eye className="h-4 w-4 mr-2" />
-                      View Tenant
+                      {loadingTenantUnitId === unit.id ? (
+                        <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      ) : (
+                        <Eye className="h-4 w-4 mr-2" />
+                      )}
+                      {loadingTenantUnitId === unit.id
+                        ? "Loading Tenant..."
+                        : "View Tenant"}
                     </Button>
                     <Button
                       variant="outline"
@@ -418,6 +451,91 @@ export default function UnitsPage() {
           onSuccess={handleRegistrationSuccess}
         />
       )}
+
+      <Dialog
+        open={tenantDetailsUnit !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTenantDetailsUnit(null);
+            setTenantDetails(null);
+            setTenantDetailsError(null);
+          }
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              Tenant in Unit {tenantDetailsUnit?.unitNumber}
+            </DialogTitle>
+            <DialogDescription>
+              {tenantDetailsUnit?.propertyName}
+            </DialogDescription>
+          </DialogHeader>
+          {tenantDetailsError ? (
+            <p className="text-sm text-red-600">{tenantDetailsError}</p>
+          ) : !tenantDetails ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-emerald-600" />
+            </div>
+          ) : (
+            (() => {
+              const activeLease = tenantDetails.leases?.find(
+                (lease) => lease.isActive,
+              );
+              const tenant = activeLease?.tenant;
+              const fullName = tenant?.user?.fullName ?? tenant?.fullName;
+              const email = tenant?.user?.email ?? tenant?.email;
+              const phone = tenant?.user?.phone ?? tenant?.phone;
+
+              return tenant ? (
+                <div className="space-y-4">
+                  <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
+                    <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">
+                      Current Tenant
+                    </p>
+                    <p className="mt-1 text-lg font-semibold text-slate-900">
+                      {fullName || "Name not provided"}
+                    </p>
+                    {email && (
+                      <p className="mt-2 flex items-center gap-2 text-sm text-slate-700">
+                        <Mail className="h-4 w-4" />
+                        {email}
+                      </p>
+                    )}
+                    {phone && (
+                      <p className="mt-1 flex items-center gap-2 text-sm text-slate-700">
+                        <Phone className="h-4 w-4" />
+                        {phone}
+                      </p>
+                    )}
+                  </div>
+                  {activeLease && (
+                    <div className="grid grid-cols-2 gap-3 text-sm">
+                      <div className="rounded-lg bg-slate-50 p-3">
+                        <p className="text-slate-500">Monthly Rent</p>
+                        <p className="mt-1 font-semibold text-slate-900">
+                          UGX {Number(activeLease.rentAmount).toLocaleString()}
+                        </p>
+                      </div>
+                      <div className="rounded-lg bg-slate-50 p-3">
+                        <p className="text-slate-500">Agreement Ends</p>
+                        <p className="mt-1 font-semibold text-slate-900">
+                          {new Date(activeLease.endDate).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <p className="text-sm text-slate-600">
+                  This unit is marked occupied, but no active tenant details
+                  were found.
+                </p>
+              );
+            })()
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
