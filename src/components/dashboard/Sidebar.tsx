@@ -12,7 +12,6 @@ import {
   Wrench,
   BarChart3,
   CalendarDays,
-  Bell,
   CreditCard as Subscription,
   Settings,
   LogOut,
@@ -23,7 +22,6 @@ import {
 import { useAuthStore } from "@/store/authStore";
 import { useSubscriptionStore } from "@/store/subscriptionStore";
 import { useMaintenanceStore } from "@/store/maintenanceStore";
-import { useNotificationStore } from "@/store/notificationStore";
 import SupportChatModal from "@/components/support/SupportChatModal";
 
 const menuItems = [
@@ -37,7 +35,6 @@ const menuItems = [
   { name: "Maintenance", href: "/dashboard/maintenance", icon: Wrench },
   { name: "Tenancy Agreements", href: "/dashboard/contracts", icon: FileText },
   { name: "Reports", href: "/dashboard/reports", icon: BarChart3 },
-  { name: "Notifications", href: "/dashboard/notifications", icon: Bell },
 ];
 
 const bottomItems = [
@@ -77,7 +74,6 @@ export default function Sidebar() {
   const { subscription, fetchSubscription } = useSubscriptionStore();
   const { isMobileMenuOpen, toggleMobileMenu } = useSidebar();
   const pendingCount = useMaintenanceStore((state) => state.pendingCount);
-  const unreadCount = useNotificationStore((state) => state.unreadCount);
   const [showSupportChat, setShowSupportChat] = useState(false);
 
   useEffect(() => {
@@ -177,11 +173,6 @@ export default function Sidebar() {
                 {item.name === "Maintenance" && showPendingBadge && pendingCount > 0 && (
                   <span className="ml-auto bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
                     {pendingCount}
-                  </span>
-                )}
-                {item.name === "Notifications" && unreadCount > 0 && (
-                  <span className="ml-auto bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full min-w-[20px] text-center">
-                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </Link>
