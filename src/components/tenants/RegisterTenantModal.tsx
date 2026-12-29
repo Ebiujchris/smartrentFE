@@ -602,11 +602,12 @@ export default function RegisterTenantModal({
               </div>
               <div>
                 <h3 className="text-xl font-bold text-slate-900 mb-2">
-                  Tenant Portal Account Created
+                  Tenant Registered Successfully
                 </h3>
                 <p className="text-slate-600 max-w-md">
-                  Share these credentials with the tenant so they can log in to
-                  their dashboard.
+                  Sharing portal access is optional. The tenant does not need
+                  to log in to use their tenancy; share these details only if
+                  they want to access the tenant dashboard.
                 </p>
               </div>
 
